@@ -3,10 +3,10 @@ import {useAuth} from '../context/AuthContext'
 import LoadingSpinner from './LoadingSpinner'
 
 const ProtectedRoute = ({children, requiredRole}) => {
-    const {user, profile, loading} = useAuth();
+    const {user, hrProfile, loading} = useAuth();
      if(loading)  return <LoadingSpinner/>;
-    if(!user) return <Navigate to = "/login"/>;
-    if(requiredRole && profile?.role !== requiredRole) return <Navigate to= "/unauthorized" />;
+    if(!user || !hrProfile) return <Navigate to = "/"/>;
+    if(requiredRole && hrProfile?.role !== requiredRole) return <Navigate to= "/unauthorized" />;
     return children  
 }
 

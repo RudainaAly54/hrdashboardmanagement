@@ -43,7 +43,7 @@ const LoginPage = () => {
                 whileInView={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.8 }}
                 onSubmit={handleSubmit}
-                className="bg-[#F9F9F8] w-1/2 p-5 rounded-2xl shadow-xl shadow-[#2C2C2E] flex flex-col gap-5"
+                className="bg-[#F9F9F8] w-full md:w-[60%] lg:w-1/2 p-5 rounded-2xl shadow-xl shadow-[#2C2C2E] flex flex-col gap-5"
             >
                 <div className="text-center">
                     <h2 className="text-3xl">Welcome Back!</h2>
