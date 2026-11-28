@@ -24,9 +24,6 @@ const DepartmentsDetails = () => {
         error: deptError,
     } = useGetDepartmentByIdQuery(id);
 
-    // Employees are linked to a department by matching `deptName` text —
-    // that's what the Add Employee form actually writes, so it's the
-    // reliable join key here even though a DeptId FK column also exists.
     const {
         data: employees = [],
         isLoading: empLoading,
@@ -111,7 +108,7 @@ const DepartmentsDetails = () => {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
-            className="flex flex-col w-full h-full p-6 gap-5"
+            className="flex flex-col w-full min-w-0 max-w-full h-full gap-5"
         >
             <div className="flex items-center justify-between flex-wrap gap-4">
                 <button
@@ -121,7 +118,7 @@ const DepartmentsDetails = () => {
                     <FiArrowLeft size={16} />{t("dept.back")}
                 </button>
 
-                <div className="flex gap-3">
+                <div className="flex gap-3 flex-wrap">
                     <button
                         onClick={() => setIsEditDeptOpen(true)}
                         className="flex items-center gap-2 px-4 py-2 border border-gray-200 rounded-lg text-sm hover:bg-gray-50"
@@ -138,11 +135,8 @@ const DepartmentsDetails = () => {
             </div>
 
             <div className="bg-white border border-gray-200 rounded-xl p-6 flex items-center gap-4">
-                <div>
-                    <div className="flex items-center gap-3">
-                        <h1 className="text-2xl font-bold ">{department.DeptName}</h1>
-                        
-                    </div>
+                <div className="min-w-0">
+                    <h1 className="text-2xl font-bold break-words">{department.DeptName}</h1>
                     <p className="text-gray-500 text-sm mt-1">
                         {t("dept.head")}{" "}
                         <span className="font-medium text-gray-700">
@@ -152,7 +146,7 @@ const DepartmentsDetails = () => {
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 <div className="bg-white border border-gray-200 rounded-xl p-4">
                     <p className="text-xs text-gray-500 uppercase">{t("common.category")}</p>
                     <p className="text-2xl font-bold mt-1">{department.core}</p>
@@ -162,85 +156,87 @@ const DepartmentsDetails = () => {
                     <p className="text-2xl font-bold mt-1">{employees.length}</p>
                 </div>
                 <div className="bg-white border border-gray-200 rounded-xl p-4">
-                        <p className="text-xs text-gray-500 uppercase">{t("dept.active")}</p>
+                    <p className="text-xs text-gray-500 uppercase">{t("dept.active")}</p>
                     <p className="text-2xl font-bold mt-1">{activeCount}</p>
                 </div>
                 <div className="bg-white border border-gray-200 rounded-xl p-4">
-                        <p className="text-xs text-gray-500 uppercase">{t("dept.totalSalary")}</p>
+                    <p className="text-xs text-gray-500 uppercase">{t("dept.totalSalary")}</p>
                     <p className="text-2xl font-bold mt-1">
                         {totalSalary.toLocaleString(undefined, { style: "currency", currency: "USD", maximumFractionDigits: 0 })}
                     </p>
                 </div>
             </div>
 
-            <div className="bg-[#F9F9F8] border border-gray-200 rounded-xl overflow-hidden">
-                <table className="w-full text-sm">
-                    <thead>
-                        <tr className="text-left text-gray-500 text-xs uppercase border-b">
-                            <th className="p-4 font-medium">{t("emp.name")}</th>
-                            <th className="p-4 font-medium">{t("common.role")}</th>
-                            <th className="p-4 font-medium">{t("common.city")}</th>
-                            <th className="p-4 font-medium">{t("common.salary")}</th>
-                            <th className="p-4 font-medium">{t("common.status")}</th>
-                            <th className="p-4 font-medium">{t("common.actions")}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {employees.length === 0 ? (
-                            <tr>
-                                <td colSpan={6} className="p-8 text-center text-gray-400">
-                                    {t("dept.empty")}
-                                </td>
+            <div className="w-full max-w-full bg-[#F9F9F8] border border-gray-200 rounded-xl overflow-hidden">
+                <div className="w-full overflow-x-auto">
+                    <table className="w-full min-w-[760px] text-sm">
+                        <thead>
+                            <tr className="text-left text-gray-500 text-xs uppercase border-b">
+                                <th className="p-4 font-medium">{t("emp.name")}</th>
+                                <th className="p-4 font-medium">{t("common.role")}</th>
+                                <th className="p-4 font-medium">{t("common.city")}</th>
+                                <th className="p-4 font-medium">{t("common.salary")}</th>
+                                <th className="p-4 font-medium">{t("common.status")}</th>
+                                <th className="p-4 font-medium">{t("common.actions")}</th>
                             </tr>
-                        ) : (
-                            employees.map((emp) => (
-                                <tr key={emp.id} className="border-b last:border-0 hover:bg-gray-50 transition">
-                                    <td className="p-4">
-                                        <div className="flex items-center gap-3">
-                                            <img
-                                                src={emp.PhotoUrl}
-                                                alt={emp.fullName}
-                                                className="w-9 h-9 rounded-full object-cover"
-                                            />
-                                            <div>
-                                                <p
-                                                onClick = {() => navigate(`/employees/empDetails/${emp.id}`)} 
-                                                className="font-medium hover:text-[#639987] cursor-pointer">{emp.fullName}</p>
-                                                <p className="text-xs text-gray-400">{emp.email}</p>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td className="p-4">{emp.role}</td>
-                                    <td className="p-4">{emp.city}</td>
-                                    <td className="p-4">
-                                        {Number(emp.salary).toLocaleString(undefined, { style: "currency", currency: "USD", maximumFractionDigits: 0 })}
-                                    </td>
-                                    <td className="p-4">
-                                        <StatusBadge status={emp.status} />
-                                    </td>
-                                    <td className="p-4">
-                                        <div className="flex items-center gap-2">
-                                            <button
-                                                onClick={() => setEditingEmployee(emp)}
-                                                className="text-gray-400 hover:text-[#639987]"
-                                                title={t("common.edit")}
-                                            >
-                                                <FiEdit2 size={16} />
-                                            </button>
-                                            <button
-                                                onClick={() => setDeletingEmployee(emp)}
-                                                className="text-gray-400 hover:text-red-600"
-                                                title={t("common.remove")}
-                                            >
-                                                <FiTrash2 size={16} />
-                                            </button>
-                                        </div>
+                        </thead>
+                        <tbody>
+                            {employees.length === 0 ? (
+                                <tr>
+                                    <td colSpan={6} className="p-8 text-center text-gray-400">
+                                        {t("dept.empty")}
                                     </td>
                                 </tr>
-                            ))
-                        )}
-                    </tbody>
-                </table>
+                            ) : (
+                                employees.map((emp) => (
+                                    <tr key={emp.id} className="border-b last:border-0 hover:bg-gray-50 transition">
+                                        <td className="p-4">
+                                            <div className="flex items-center gap-3">
+                                                <img
+                                                    src={emp.PhotoUrl}
+                                                    alt={emp.fullName}
+                                                    className="w-9 h-9 rounded-full object-cover"
+                                                />
+                                                <div>
+                                                    <p
+                                                    onClick = {() => navigate(`/employees/empDetails/${emp.id}`)} 
+                                                    className="font-medium hover:text-[#639987] cursor-pointer">{emp.fullName}</p>
+                                                    <p className="text-xs text-gray-400">{emp.email}</p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td className="p-4">{emp.role}</td>
+                                        <td className="p-4">{emp.city}</td>
+                                        <td className="p-4">
+                                            {Number(emp.salary).toLocaleString(undefined, { style: "currency", currency: "USD", maximumFractionDigits: 0 })}
+                                        </td>
+                                        <td className="p-4">
+                                            <StatusBadge status={emp.status} />
+                                        </td>
+                                        <td className="p-4">
+                                            <div className="flex items-center gap-2">
+                                                <button
+                                                    onClick={() => setEditingEmployee(emp)}
+                                                    className="text-gray-400 hover:text-[#639987]"
+                                                    title={t("common.edit")}
+                                                >
+                                                    <FiEdit2 size={16} />
+                                                </button>
+                                                <button
+                                                    onClick={() => setDeletingEmployee(emp)}
+                                                    className="text-gray-400 hover:text-red-600"
+                                                    title={t("common.remove")}
+                                                >
+                                                    <FiTrash2 size={16} />
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))
+                            )}
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
             <DepartmentModal

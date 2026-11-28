@@ -1,7 +1,6 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 
 /* Icons */
 import { IoMdPeople } from "react-icons/io";
@@ -11,9 +10,9 @@ import { FaRegCalendarTimes, FaRegCalendarCheck } from "react-icons/fa";
 import { FaMoneyBills } from "react-icons/fa6";
 import { CiSettings } from "react-icons/ci";
 import { HiMenuAlt2, HiX } from "react-icons/hi";
+import { FiLogOut } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
 import { usePreferences } from '../context/PreferencesContext';
-import { FiLogOut } from 'react-icons/fi';
 
 const SideBar = () => {
     const [isMobileOpen, setIsMobileOpen] = useState(false)
@@ -21,6 +20,7 @@ const SideBar = () => {
     const { user, hrProfile, logout } = useAuth()
     const { t } = usePreferences()
     const navigate = useNavigate()
+    const isTouch = typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches
 
     const hrName = hrProfile?.fullName || user?.email || "User"
     const hrRole = hrProfile?.role || "Enterprise Admin"
@@ -37,24 +37,22 @@ const SideBar = () => {
         { key: 'nav.settings', path: '/settings', icon: <CiSettings style={{ color: '#F9F9F8' }} size={18} /> },
     ];
 
-    const isExpanded = isHovered || isMobileOpen
+const isExpanded = isHovered || isMobileOpen || isTouch
 
     const handleLogout = async () => {
         await logout()
-        navigate("/", {replace: true})
+        navigate("/", { replace: true })
     }
-
 
     return (
         <>
-            {/* Mobile toggle button  */}
+            {/* Mobile toggle button */}
             <button
                 onClick={() => setIsMobileOpen(true)}
-                className="lg:hidden fixed top-4 left-4 z-100 bg-[#2C2C2E] p-2 rounded-lg shadow-lg"
+                className="lg:hidden absolute  top-4 left-4 z-[44] bg-[#2C2C2E] p-2 rounded-lg shadow-lg"
             >
                 <HiMenuAlt2 style={{ color: '#F9F9F8' }} size={24} />
             </button>
-
 
             <AnimatePresence>
                 {isMobileOpen && (
@@ -63,7 +61,7 @@ const SideBar = () => {
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         onClick={() => setIsMobileOpen(false)}
-                        className="lg:hidden fixed inset-0 bg-black/50 z-100"
+                        className="lg:hidden fixed inset-0 bg-black/50 z-[44]"
                     />
                 )}
             </AnimatePresence>
@@ -71,11 +69,11 @@ const SideBar = () => {
             <motion.aside
                 onMouseEnter={() => setIsHovered(true)}
                 onMouseLeave={() => setIsHovered(false)}
-                animate={{ width: isHovered ? 256 : 80 }}
+                animate={{ width: isExpanded ? 256 : 80 }}
                 transition={{ duration: 0.3, ease: "easeInOut" }}
                 className={`
-        bg-[#2C2C2E] fixed  h-screen top-0 left-0 p-5 flex flex-col gap-5 shadow-lg shadow-[#2C2C2E]
-        w-64 transition-transform duration-300 
+        bg-[#2C2C2E] fixed z-[45] h-dvh overflow-y-auto overflow-x-hidden top-0 left-0 p-5 flex flex-col gap-5 shadow-lg shadow-[#2C2C2E]
+        w-64 transition-transform duration-300
                ${isMobileOpen ? 'translate-x-0' : '-translate-x-full'}
         lg:translate-x-0 lg:!w-auto
     `}
@@ -112,10 +110,10 @@ const SideBar = () => {
                 </div>
 
                 <nav className="flex flex-col gap-2">
-                    {pagesNav.map((page, index) => (
+                    {pagesNav.map((page) => (
                         <NavLink
                             to={page.path}
-                            key={index}
+                            key={page.path}
                             onClick={() => setIsMobileOpen(false)}
                             className={({ isActive }) =>
                                 `flex items-center gap-3 p-3 rounded-lg transition overflow-hidden ${isActive ? 'bg-[#639987] text-[#F9F9F8]' : 'text-[#F9F9F8] hover:bg-[#A8C3B9] hover:text-[#F9F9F8]'
@@ -140,8 +138,8 @@ const SideBar = () => {
                     ))}
                 </nav>
 
-                {/* Logged-in user  */}
-                <div className="mt-auto pt-4 border-t border-white/10 flex  items-center gap-3 overflow-hidden">
+                {/* Logged-in user */}
+                <div className="mt-auto pt-4 border-t border-white/10 flex items-center gap-3 overflow-hidden">
                     {avatarUrl ? (
                         <img
                             src={avatarUrl}
@@ -168,13 +166,22 @@ const SideBar = () => {
                             </motion.div>
                         )}
                     </AnimatePresence>
-                <button
-                onClick={handleLogout}
-                className='ml-auto text-[#f9f9f8] hover:text-[#a8c3b9] flex items-center gap-2' 
-                title='Logout'
-                >
-                    <FiLogOut size={18}/>
-                </button>
+
+                    <AnimatePresence>
+                        {isExpanded && (
+                            <motion.button
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                exit={{ opacity: 0 }}
+                                transition={{ duration: 0.2 }}
+                                onClick={handleLogout}
+                                className="ml-auto text-[#F9F9F8] hover:text-[#A8C3B9] flex-shrink-0"
+                                title="Logout"
+                            >
+                                <FiLogOut size={18} />
+                            </motion.button>
+                        )}
+                    </AnimatePresence>
                 </div>
             </motion.aside>
         </>

@@ -80,10 +80,7 @@ const Departments = () => {
     const sortLabel = sortBy === "alphabetical" ? t("dept.alpha") : sortBy === "mostEmployees" ? t("dept.most") : t("dept.fewest");
 
     return (
-        <motion.section
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
+        <section
             className='flex flex-col w-full h-full p-6 gap-5'
         >
             <div className='flex items-center justify-between flex-wrap gap-4'>
@@ -206,7 +203,7 @@ const Departments = () => {
                 onCancel={() => setDeletingDept(null)}
                 loading={removingDept}
             />
-        </motion.section>
+        </section>
     )
 }
 export default Departments

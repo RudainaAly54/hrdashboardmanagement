@@ -1,26 +1,21 @@
 import { usePreferences } from "../context/PreferencesContext"
-//Components
 import Pagination from "../components/Pagination"
 import AttendanceFormModal from "../components/AttendanceFormModal"
 import ConfirmDialog from "../components/CofirmDialog"
 import SkeletonLoader from "../components/SkeletonLoader"
 
-
-//Libraries
 import { motion } from "framer-motion"
 import {Bar} from "react-chartjs-2"
 import { Chart, CategoryScale, LinearScale, BarElement, Tooltip } from "chart.js"
 
 Chart.register(CategoryScale, LinearScale, BarElement, Tooltip)
 
-//Hooks  & Context
 import { useState, useEffect } from "react"
 import { createClient } from "../lib/supabaseClient"
 import { attendanceCRUD } from "../api/api"
 import { downloadCSV } from "../lib/downloadCSV"
 import { useToast } from "../context/ToastContext"
 
-//Icons
 import { FiDownload, FiEdit2, FiTrash2, FiCalendar, FiFilter } from "react-icons/fi";
 import { HiOutlineUserGroup } from "react-icons/hi2";
 import { FiClock, FiUserX } from "react-icons/fi";
@@ -82,9 +77,9 @@ const Attendance = () => {
     const [message, setMessage] = useState("")
 
     const [summary, setSummary] = useState({present: 0, late: 0, absent: 0, avgMinutes: 0})
-    const [alert, setAlert] = useState(null) //{dept, count} || null
+    const [alert, setAlert] = useState(null)
     const [alertDismissed, setAlertDismissed] = useState(false)
-    const [trend, setTrend ] = useState([]) //[{date, present}]
+    const [trend, setTrend ] = useState([])
 
     const [editingRecord, setEditingRecord] = useState(null)
     const [deletingRecord, setDeletingRecord] = useState(false)
@@ -93,12 +88,10 @@ const Attendance = () => {
 
     const [refreshKey, setRefreshKey] = useState(0)
 
-    //Reset To Page 1
     useEffect(() => {
         setPage(1) 
     }, [selectDate, deptFilter, statusFilter])
 
-    //distinct department list for filter 
     useEffect(() => {
         const loadDepartments = async () => {
             const {data} = await supabase.from("Employees").select("deptName");
@@ -106,7 +99,6 @@ const Attendance = () => {
         };
         loadDepartments();
     }, [])
-
 
     useEffect(() => {
         const fetchPage = async () => {
@@ -125,17 +117,17 @@ const Attendance = () => {
                 .range(from, to);
 
                 if(statusFilter) query= query.eq("status", statusFilter)
-                    if(deptFilter) query = query.eq("Employees.deptName", deptFilter)
+                if(deptFilter) query = query.eq("Employees.deptName", deptFilter)
 
-                        const {data, error, count} = await query
-                        if (error) throw error
+                const {data, error, count} = await query
+                if (error) throw error
 
-                        setRows(data || [])
-                        setTotalCount(count ?? 0)
+                setRows(data || [])
+                setTotalCount(count ?? 0)
             } catch (err) {
                 setMessage(err.message || "Something went wrong loadint attendance")
-             console.error("Error fetching attendance:", err);
-             setRows([])
+                console.error("Error fetching attendance:", err);
+                setRows([])
             } finally {
                 setLoading(false)
             }
@@ -144,8 +136,7 @@ const Attendance = () => {
         fetchPage()
     }, [page, selectDate, deptFilter, statusFilter, refreshKey])
 
-    //Summary 
- useEffect(() => {
+    useEffect(() => {
         const fetchSummary = async () => {
             try {
                 let query = supabase
@@ -170,7 +161,6 @@ const Attendance = () => {
  
                 setSummary({ present, late, absent, avgMinutes });
  
-                // Department with the most late employees today
                 const lateByDept = {};
                 list.filter((r) => r.status === "Late").forEach((r) => {
                     const dept = r.Employees?.deptName || "Unknown";
@@ -186,35 +176,32 @@ const Attendance = () => {
         fetchSummary();
     }, [selectDate, deptFilter, refreshKey]);
 
-    //Punctuality trend — Present count per day, for the 6 most recent day
     useEffect(() => {
         const fetchTrend = async () => {
             try {
                 const {data, error} = await supabase
-        .from ('Attendance')
-        .select("date, status")
-        .lte("date", selectDate)
-        .order("date", {ascending: false})
+                    .from ('Attendance')
+                    .select("date, status")
+                    .lte("date", selectDate)
+                    .order("date", {ascending: false})
 
-        if(error) throw error
-        const byDate = new Map();
-        (data || []).forEach(r => {
-            if(!byDate.has(r.date)) byDate.set(r.date, {present:0 , total: 0})
-            // THIS was the bug — the bucket was created but never updated,
-            // so every day stayed at {present: 0, total: 0} forever.
-            const bucket = byDate.get(r.date);
-            bucket.total += 1;
-            if (r.status === "Present") bucket.present += 1;
-            })
+                if(error) throw error
+                const byDate = new Map();
+                (data || []).forEach(r => {
+                    if(!byDate.has(r.date)) byDate.set(r.date, {present:0 , total: 0})
+                    const bucket = byDate.get(r.date);
+                    bucket.total += 1;
+                    if (r.status === "Present") bucket.present += 1;
+                })
 
-            const lastSix = [...byDate.entries()].slice(0, 6).reverse();
+                const lastSix = [...byDate.entries()].slice(0, 6).reverse();
 
-            setTrend(
-                lastSix.map(([date, {present}]) => ({
-                    date, present, label: new Date(date).toLocaleDateString("en-US", {weekday: "short"}),
-                    isSelected : date === selectDate,  
-                }))
-            )
+                setTrend(
+                    lastSix.map(([date, {present}]) => ({
+                        date, present, label: new Date(date).toLocaleDateString("en-US", {weekday: "short"}),
+                        isSelected : date === selectDate,  
+                    }))
+                )
             } catch (err) {
                 console.error("Error fetching punctuality trend", err)
             }
@@ -224,8 +211,6 @@ const Attendance = () => {
 
     const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
 
-
-    //Exporting data to CSV files
     const handleExport = async () => {
         setExporting(true)
         try {
@@ -235,7 +220,7 @@ const Attendance = () => {
             .eq("date", selectDate);
 
             if(statusFilter) query = query.eq("status", statusFilter)
-                if(deptFilter) query = query.eq("Employees.deptName", deptFilter)
+            if(deptFilter) query = query.eq("Employees.deptName", deptFilter)
 
             const {data, error} = await query;
             if(error) throw error
@@ -244,7 +229,6 @@ const Attendance = () => {
                 showToast("No attendance records to export", "error")
                 return;
             }
-
 
             const flat = data.map(r => ({
                 employee: r.Employees?.fullName, 
@@ -265,7 +249,6 @@ const Attendance = () => {
         }
     }
 
-    //Deletion Confirm
     const handleDeleteConfirmed = async () => {
         setDeleting(true);
         try {
@@ -281,20 +264,15 @@ const Attendance = () => {
         }
     }
 
-    //update record
     const handleRecordUpdate = () => {
         setEditingRecord(null)
         setRefreshKey(k => k+1)
         showToast("Attendance updated successfully", "success")
     }
+
     return (
         <>
-        <motion.section
-        initial = {{opacity: 0, y: 10}}
-        animate = {{opacity: 1, y: 0}}
-        transition={{duration: 0.3}}
-        className="flex flex-col max-w-full h-full p-6 gap-5"
-        >
+        <motion.section className="flex flex-col w-full min-w-0 max-w-full h-full gap-5">
 
             {/* Header */}
             <header className="flex items-center justify-between flex-wrap gap-4">
@@ -313,14 +291,11 @@ const Attendance = () => {
             </header>
 
             {/* Summary Cards */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 <div className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col gap-1">
                     <div className="flex items-center justify-between">
-                        <p className="text-sm text-gray-500 uppercase tracking-wide">
-                            {t("att.totalPresent")}
-                            </p>
-                            <HiOutlineUserGroup className="text-[#639987]" size= {18} />
+                        <p className="text-sm text-gray-500 uppercase tracking-wide">{t("att.totalPresent")}</p>
+                        <HiOutlineUserGroup className="text-[#639987]" size= {18} />
                     </div>
                     <p className="text-2xl font-bold">
                         {summary.present} <span className="text-sm font-normal text-gray-400">/ {totalCount}</span>
@@ -329,38 +304,26 @@ const Attendance = () => {
                 
                 <div className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col gap-1">
                     <div className="flex items-center justify-between">
-                        <p className="text-sm text-gray-500 uppercase tracking-wide">
-                            {t("att.totalLate")}
-                            </p>
-                            <FiClock className="text-[#639987]" size= {18} />
+                        <p className="text-sm text-gray-500 uppercase tracking-wide">{t("att.totalLate")}</p>
+                        <FiClock className="text-[#639987]" size= {18} />
                     </div>
-                    <p className="text-2xl font-bold">
-                        {summary.late}
-                    </p>
+                    <p className="text-2xl font-bold">{summary.late}</p>
                 </div>
                 
                 <div className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col gap-1">
                     <div className="flex items-center justify-between">
-                        <p className="text-sm text-gray-500 uppercase tracking-wide">
-                            {t("att.totalAbsent")}
-                            </p>
-                            <FiUserX className="text-[#639987]" size= {18} />
+                        <p className="text-sm text-gray-500 uppercase tracking-wide">{t("att.totalAbsent")}</p>
+                        <FiUserX className="text-[#639987]" size= {18} />
                     </div>
-                    <p className="text-2xl font-bold">
-                        {summary.absent}
-                    </p>
+                    <p className="text-2xl font-bold">{summary.absent}</p>
                 </div>
                 
                 <div className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col gap-1">
                     <div className="flex items-center justify-between">
-                        <p className="text-sm text-gray-500 uppercase tracking-wide">
-                           {t("att.avgHours")}
-                            </p>
-                            <BsStopwatch className="text-[#639987]" size= {18} />
+                        <p className="text-sm text-gray-500 uppercase tracking-wide">{t("att.avgHours")}</p>
+                        <BsStopwatch className="text-[#639987]" size= {18} />
                     </div>
-                    <p className="text-2xl font-bold">
-                        {formatMinutes(summary.avgMinutes)}
-                    </p>
+                    <p className="text-2xl font-bold">{formatMinutes(summary.avgMinutes)}</p>
                 </div>
             </div>
 
@@ -378,7 +341,7 @@ const Attendance = () => {
                 <select 
                 value={deptFilter}
                 onChange={e => setDeptFilter(e.target.value)}
-                className="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white"
+                className="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white max-w-full"
                 >
                     <option value="">{t("common.allDepartments")}</option>
                     {departments.map(d => (
@@ -400,18 +363,19 @@ const Attendance = () => {
                      </select>
                 </label>
 
-                <p className="ml-auto text-sm text-gray-500">
+                <p className="sm:ml-auto text-sm text-gray-500">
                     {t("att.showing")} {totalCount.toLocaleString()} {t("att.records")}
                 </p>
             </div>
 
             {/* Table */}
-      <div className="bg-[#F9F9F8] border border-gray-200 rounded-xl overflow-hidden">
-                    {message && (
-                        <p className="p-4 text-sm text-red-600 bg-red-50 border-b border-red-100">{message}</p>
-                    )}
- 
-                    <table className="w-full text-sm">
+            <div className="w-full max-w-full bg-[#F9F9F8] border border-gray-200 rounded-xl overflow-hidden">
+                {message && (
+                    <p className="p-4 text-sm text-red-600 bg-red-50 border-b border-red-100">{message}</p>
+                )}
+
+                <div className="w-full overflow-x-auto">
+                    <table className="w-full min-w-[900px] text-sm">
                         <thead>
                             <tr className="text-left text-gray-500 text-xs uppercase border-b">
                                 <th className="p-4 font-medium">{t("emp.name")}</th>
@@ -423,7 +387,7 @@ const Attendance = () => {
                                 <th className="p-4 font-medium">{t("common.action")}</th>
                             </tr>
                         </thead>
- 
+
                         <tbody className={loading ? "opacity-50 pointer-events-none transition-opacity" : "transition-opacity"}>
                             {loading && rows.length === 0 ? (
                               <SkeletonLoader variant="table" rows={PAGE_SIZE} columns={7} />
@@ -473,94 +437,94 @@ const Attendance = () => {
                             )}
                         </tbody>
                     </table>
- 
-                    <Pagination
-                        page={page}
-                        totalPages={totalPages}
-                        totalCount={totalCount}
-                        pageSize={PAGE_SIZE}
-                        onPageChange={setPage}
-                    />
                 </div>
 
-                {/* Trend chart + alert */}
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-                    <div className="lg:col-span-2 bg-white border border-gray-200 rounded-xl p-5">
-                        <h2 className="text-lg font-bold mb-4">{t("att.trends")}</h2>
-                        <div className="bg-gray-50 rounded-lg p-4 h-[220px] flex items-end justify-between ">
-                            {trend.length === 0 ? (
-                                <p className="text-sm text-gray-400 m-auto">{t("att.noTrend")}</p>
-                            ) : (
-                               <Bar 
-                               data = {{
-                                labels: trend.map(t => t.isSelected ? `${t.label} (Selected)` : t.label),
-                                datasets: [
-                                    {
-                                        label: t("status.Present"),
-                                        data: trend.map(t => t.present),
-                                        backgroundColor: trend.map(t => t.isSelected ? '#2f4f42' : '#a8c3b9'),
-                                        borderRadius: 6, 
-                                        maxBarThickness: 48
-                                    },
-                                ],
-                               }}
-                               options={{
-                                responsive: true,
-                                maintainAspectRatio: false,
-                                plugins : {
-                                    legend : {display: false},
-                                    tooltip: {
-                                        callbacks: {
-                                            title: (items) => {
-                                                const t = trend[items[0].dataIndex];
-                                                return t
-                                                ? new Date(t.date).toLocaleString("en-US", {weekday: "long", month: "short", day:"numeric"})
-                                                : "";
-                                            },
-                                            label: (ctx) => `${ctx.parsed.y} present`
+                <Pagination
+                    page={page}
+                    totalPages={totalPages}
+                    totalCount={totalCount}
+                    pageSize={PAGE_SIZE}
+                    onPageChange={setPage}
+                />
+            </div>
+
+            {/* Trend chart + alert */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <div className="min-w-0 lg:col-span-2 bg-white border border-gray-200 rounded-xl p-5">
+                    <h2 className="text-lg font-bold mb-4">{t("att.trends")}</h2>
+                    <div className="bg-gray-50 rounded-lg p-4 h-[220px] flex items-end justify-between ">
+                        {trend.length === 0 ? (
+                            <p className="text-sm text-gray-400 m-auto">{t("att.noTrend")}</p>
+                        ) : (
+                           <Bar 
+                           data = {{
+                            labels: trend.map(t => t.isSelected ? `${t.label} (Selected)` : t.label),
+                            datasets: [
+                                {
+                                    label: t("status.Present"),
+                                    data: trend.map(t => t.present),
+                                    backgroundColor: trend.map(t => t.isSelected ? '#2f4f42' : '#a8c3b9'),
+                                    borderRadius: 6, 
+                                    maxBarThickness: 48
+                                },
+                            ],
+                           }}
+                           options={{
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins : {
+                                legend : {display: false},
+                                tooltip: {
+                                    callbacks: {
+                                        title: (items) => {
+                                            const t = trend[items[0].dataIndex];
+                                            return t
+                                            ? new Date(t.date).toLocaleString("en-US", {weekday: "long", month: "short", day:"numeric"})
+                                            : "";
                                         },
+                                        label: (ctx) => `${ctx.parsed.y} present`
                                     },
                                 },
-                                scales: {
-                                    x: {grid: {display: false}},
-                                    y: {
-                                        beginAtZero: true, 
-                                        ticks: {precision: 0},
-                                        grid:{color: '#e5e7eb'},
-                                    },
+                            },
+                            scales: {
+                                x: {grid: {display: false}},
+                                y: {
+                                    beginAtZero: true, 
+                                    ticks: {precision: 0},
+                                    grid:{color: '#e5e7eb'},
                                 },
-                               }}
-                               />
-                            )
-                        }
+                            },
+                           }}
+                           />
+                        )}
+                    </div>
+                </div>
+
+                {alert && !alertDismissed && (
+                    <div className="bg-[#2f4f42] text-white rounded-xl p-5 flex flex-col gap-4">
+                        <h2 className="text-lg font-bold">{t("att.alert")}</h2>
+                        <p className="text-sm text-white/80">
+                        {alert.dept} team has {alert.count} employee{alert.count > 1 ? "s" : ""} currently late.
+                        </p>
+
+                        <div className="mt-auto flex flex-col gap-2">
+                            <button
+                            onClick={() => showToast(`Leads notified about ${alert.dept} lateness`, "info")}
+                            className="bg-white text-[#2f4f42] rounded-lg py-2 text-sm font-medium hover:bg-gray-100"
+                            >
+                                {t("att.notify")}
+                            </button>
+
+                            <button
+                            onClick={() => setAlertDismissed(true)}
+                             className="border border-white/30 rounded-lg py-2 text-sm font-medium hover:bg-white/10"
+                            >
+                                {t("att.dismissAll")}
+                            </button>
                         </div>
                     </div>
-
-                    {alert && !alertDismissed && (
-                        <div className="bg-[#2f4f42] text-white rounded-xl p-5 flex flex-col gap-4">
-                            <h2 className="text-lg font-bold">{t("att.alert")}</h2>
-                            <p className="text-sm text-white/80">
-                            {alert.dept} team has {alert.count} employee{alert.count > 1 ? "s" : ""} currently late.
-                            </p>
-
-                            <div className="mt-auto flex flex-col gap-2">
-                                <button
-                                onClick={() => showToast(`Leads notified about ${alert.dept} lateness`, "info")}
-                                className="bg-white text-[#2f4f42] rounded-lg py-2 text-sm font-medium hover:bg-gray-100"
-                                >
-                                    {t("att.notify")}
-                                </button>
-
-                                <button
-                                onClick={() => setAlertDismissed(true)}
-                                 className="border border-white/30 rounded-lg py-2 text-sm font-medium hover:bg-white/10"
-                                >
-                                    {t("att.dismissAll")}
-                                </button>
-                            </div>
-                        </div>
-                    )}
-                </div>
+                )}
+            </div>
         </motion.section>
 
         <AttendanceFormModal

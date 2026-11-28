@@ -262,10 +262,7 @@ const Payroll = () => {
     const visibleDepts = showAllDepts ? deptTotals : deptTotals.slice(0, 3);
 
     return (
-        <motion.section
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
+        <section  
             className="flex flex-col max-w-full h-full p-6 gap-5"
         >
             <div className="flex items-center justify-between flex-wrap gap-4">
@@ -290,7 +287,7 @@ const Payroll = () => {
                             </p>
                         )}
                     </div>
-                    <PiMoneyWavyBold className="text-[#a8c3b9]" size={40} />
+ 
                 </div>
 
                 <div className="bg-white border border-gray-200 rounded-xl p-5">
@@ -527,7 +524,7 @@ const Payroll = () => {
                     onPageChange={setPage}
                 />
             </div>
-        </motion.section>
+        </section>
     );
 };
 

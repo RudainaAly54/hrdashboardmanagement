@@ -20,7 +20,7 @@ import TermsPage from './pages/TermsPage' */
 
 function App() {
   return (
-    <main className='bg-[#f9f9f8] max-w-screen h-screen'>
+    <main className='bg-[#f9f9f8] max-w-full h-full ml-5'>
       <Routes>
       {/* Login Route */}
       <Route path='/' element={<LoginPage />} />

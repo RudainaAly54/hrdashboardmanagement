@@ -133,10 +133,7 @@ const LeaveRequest = () => {
         } 
     }
     return(
-       <motion.section
-       initial ={{opacity: 0, y: 10}}
-       animate = {{opacity: 1, y: 0}}
-       transition={{duration: 0.3}}
+       <section
        className="flex flex-col max-w-full h-full p-6 gap-5"
        >
         <div className="flex items-center justify-between flex-wrap gap-4" >
@@ -394,7 +391,7 @@ const LeaveRequest = () => {
             showToast("Leave request submitted", "success")
         }}
         />
-       </motion.section>
+       </section>
     )
 }
 

@@ -193,10 +193,7 @@ const Reports = () => {
 
     const maxHire = Math.max(...hiringData, 1)
     return (
-    <motion.section
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0}}
-            transition={{ duration: 0.3}}
+    <section
             className="flex flex-col w-full h-full gap-6"
         >
             {/* Header row */}
@@ -252,14 +249,7 @@ const Reports = () => {
             {/* Summary cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="bg-white border border-gray-200 rounded-2xl p-5 flex flex-col gap-4">
-                    <div className="flex items-center justify-between">
-                        <div className="w-11 h-11 rounded-xl bg-[#e4efe9] flex items-center justify-center">
-                            <HiOutlineUserGroup className="text-[#639987]" size={22} />
-                        </div>
-                        <span className="px-2.5 py-1 rounded-full bg-[#e4efe9] text-[#2f4f42] text-xs font-semibold">
-                             12%
-                        </span>
-                    </div>
+                   
                     <div>
                         <p className="text-xs text-gray-500 uppercase tracking-wide">{t("rep.totalEmployees")}</p>
                         <p className="text-4xl font-bold mt-1">{loading ? "—" : totalEmployees.toLocaleString()}</p>
@@ -271,14 +261,7 @@ const Reports = () => {
                 </div>
  
                 <div className="bg-white border border-gray-200 rounded-2xl p-5 flex flex-col gap-4">
-                    <div className="flex items-center justify-between">
-                        <div className="w-11 h-11 rounded-xl bg-[#e4efe9] flex items-center justify-center">
-                            <BsCalendarCheck className="text-[#639987]" size={20} />
-                        </div>
-                        <span className="px-2.5 py-1 rounded-full bg-gray-100 text-gray-500 text-xs font-semibold">
-                            − 0%
-                        </span>
-                    </div>
+                  
                     <div>
                         <p className="text-xs text-gray-500 uppercase tracking-wide">{t("rep.avgAtt")}</p>
                         <p className="text-4xl font-bold mt-1">{loading ? "—" : `${avgAttendance}%`}</p>
@@ -290,14 +273,7 @@ const Reports = () => {
                 </div>
  
                 <div className="bg-white border border-gray-200 rounded-2xl p-5 flex flex-col gap-4">
-                    <div className="flex items-center justify-between">
-                        <div className="w-11 h-11 rounded-xl bg-gray-100 flex items-center justify-center">
-                            <MdOutlineReceiptLong className="text-gray-600" size={22} />
-                        </div>
-                        <span className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-50 text-red-600 text-xs font-semibold">
-                            <FiTrendingDown size={12} /> 4.2%
-                        </span>
-                    </div>
+                 
                     <div>
                         <p className="text-xs text-gray-500 uppercase tracking-wide">{t("rep.monthlyPayroll")}</p>
                         <p className="text-4xl font-bold mt-1">{loading ? "—" : currency(monthlyPayroll)}</p>
@@ -484,7 +460,7 @@ const Reports = () => {
                     </div>
                 )}
             </div>
-        </motion.section>
+        </section>
     )
 }
 export default Reports

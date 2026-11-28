@@ -5,7 +5,6 @@ import QuickFilters from "../components/QuickFilters";
 import MoreFiltersPanel from "../components/MoreFiltersPanel";
 import EmployeeFormModal from '../components/EmployeeFormModal';
 import ConfirmDialog from '../components/CofirmDialog'
-import { motion } from "framer-motion"
 import { useState, useEffect } from "react"
 import { createClient } from "../lib/supabaseClient"
 import { useOutletContext, Link } from "react-router-dom"
@@ -59,12 +58,10 @@ const Employees = () => {
     const { search } = useOutletContext(); 
     const { showToast } = useToast();
 
-
     useEffect(() => {
         setPage(1);
     }, [search, filters]);
 
-    // main paginated fetch — cached & auto-refetched by RTK Query
     const { data: pageResult, isFetching: loading, error: queryError } = useGetEmployeesPageQuery({
         page,
         pageSize: PAGE_SIZE,
@@ -81,7 +78,6 @@ const Employees = () => {
     const [removeEmployee] = useDeleteEmployeeMutation();
     const [bulkDeleteEmployees] = useBulkDeleteEmployeesMutation();
 
-    
     const selectedEmployees = employees.filter((emp) => selectedIds.has(emp.id));
 
     useEffect(() => {
@@ -198,19 +194,14 @@ const Employees = () => {
 
     return (
         <>
-            <motion.section
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3 }}
-                className="flex flex-col max-w-full h-full p-6 gap-5"
-            >
+            <section className="flex flex-col w-full min-w-0 max-w-full h-full gap-5">
                 {/* Page Header Row */}
                 <div className="flex items-center justify-between flex-wrap gap-4">
                     <div>
                         <h1 className="text-2xl font-bold font-[manrope]">{t("emp.title")}</h1>
                         <p className="text-gray-500 text-sm">{t("emp.subtitle")}</p>
                     </div>
-                    <div className="flex gap-3">
+                    <div className="flex gap-3 flex-wrap">
                         <button
                             onClick={handleExportCSV}
                             disabled={exporting}
@@ -229,20 +220,14 @@ const Employees = () => {
                 </div>
 
                 {/* Summary cards */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                     <div className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col gap-1">
-                        <div className="flex items-center justify-between">
-                            <p className="text-xs text-gray-500 uppercase tracking-wide">{t("emp.totalStaff")}</p>
-                            
-                        </div>
+                        <p className="text-xs text-gray-500 uppercase tracking-wide">{t("emp.totalStaff")}</p>
                         <p className="text-2xl font-bold">{totalCount.toLocaleString()}</p>
                     </div>
 
                     <div className="border border-gray-200 rounded-xl p-4 flex flex-col gap-1">
-                        <div className="flex items-center justify-between">
-                            <p className="text-xs text-gray-500 uppercase tracking-wide">{t("status.On Leave")}</p>
-                            
-                        </div>
+                        <p className="text-xs text-gray-500 uppercase tracking-wide">{t("status.On Leave")}</p>
                         <div className="flex items-baseline gap-2">
                             <p className="text-2xl font-bold">{onLeaveCount}</p>
                             <span className="text-xs text-[#639987]">
@@ -252,17 +237,14 @@ const Employees = () => {
                     </div>
 
                     <div className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col gap-1">
-                        <div className="flex items-center justify-between">
-                            <p className="text-xs text-gray-500 uppercase tracking-wide">{t("emp.newHires")}</p>
-                            
-                        </div>
+                        <p className="text-xs text-gray-500 uppercase tracking-wide">{t("emp.newHires")}</p>
                         <div className="flex items-baseline gap-2">
                             <p className="text-2xl font-bold">{newHiresCount}</p>
                             <span className="text-xs text-[#639987] font-medium">{t("emp.thisMonth")}</span>
                         </div>
                     </div>
 
-                    <div className="relative">
+                    <div className="relative min-w-0">
                         <QuickFilters
                             filters={filters}
                             onRemoveFilter={(key) => setFilters(prev => ({ ...prev, [key]: null }))}
@@ -279,16 +261,15 @@ const Employees = () => {
                 </div>
 
                 {/* Employee Table */}
-                <div className="bg-[#F9F9F8] border border-gray-200 rounded-xl overflow-hidden">
+                <div className="w-full max-w-full bg-[#F9F9F8] border border-gray-200 rounded-xl overflow-hidden">
                     {(message || exportErrorMessage) && (
                         <p className="p-4 text-sm text-red-600 bg-red-50 border-b border-red-100">
                             {message || exportErrorMessage}
                         </p>
                     )}
 
-                    {/* Bulk delete bar — only visible while at least one row is checked */}
                     {selectedIds.size > 0 && (
-                        <div className="flex items-center justify-between px-4 py-3 border-b bg-[rgba(168,195,185,0.1)]">
+                        <div className="flex items-center justify-between flex-wrap gap-2 px-4 py-3 border-b bg-[rgba(168,195,185,0.1)]">
                             <p className="text-sm text-gray-600">
                                 {selectedIds.size} employee{selectedIds.size > 1 ? "s" : ""} selected
                             </p>
@@ -301,92 +282,98 @@ const Employees = () => {
                         </div>
                     )}
 
-                    <table className="w-full text-sm">
-                        <thead>
-                            <tr className="text-left text-gray-500 text-xs uppercase border-b">
-                                <th className="p-4 font-medium flex gap-10">
-                                    <input
-                                        type="checkbox"
-                                        className="h-5 w-5 accent-[#A8C3B9]"
-                                        checked={employees.length > 0 && selectedIds.size === employees.length}
-                                        onChange={() => {
-                                            setSelectedIds((prev) => {
-                                                const allChecked = employees.length > 0 && prev.size === employees.length;
-                                                if (allChecked) return new Set();
-                                                return new Set(employees.map((emp) => emp.id));
-                                            });
-                                        }}
-                                    /> {t("emp.name")}
-                                </th>
-                                <th className="p-4 font-medium">{t("common.department")}</th>
-                                <th className="p-4 font-medium">{t("common.joinDate")}</th>
-                                <th className="p-4 font-medium">{t("common.role")}</th>
-                                <th className="p-4 font-medium">{t("common.status")}</th>
-                                <th className="p-4 font-medium">{t("common.actions")}</th>
-                            </tr>
-                        </thead>
-
-                        <tbody className={loading ? "opacity-50 pointer-events-none transition-opacity" : "transition-opacity"}>
-                            {loading && employees.length === 0 ? (
-                                <tr>
-                                    <SkeletonLoader variant="table" rows={PAGE_SIZE} columns={6} />
+                    <div className="w-full overflow-x-auto">
+                        <table className="w-full min-w-[800px] text-sm">
+                            <thead>
+                                <tr className="text-left text-gray-500 text-xs uppercase border-b">
+                                    <th className="p-4 font-medium">
+                                        <div className="flex items-center gap-10">
+                                            <input
+                                                type="checkbox"
+                                                className="h-5 w-5 accent-[#A8C3B9]"
+                                                checked={employees.length > 0 && selectedIds.size === employees.length}
+                                                onChange={() => {
+                                                    setSelectedIds((prev) => {
+                                                        const allChecked = employees.length > 0 && prev.size === employees.length;
+                                                        if (allChecked) return new Set();
+                                                        return new Set(employees.map((emp) => emp.id));
+                                                    });
+                                                }}
+                                            /> {t("emp.name")}
+                                        </div>
+                                    </th>
+                                    <th className="p-4 font-medium">{t("common.department")}</th>
+                                    <th className="p-4 font-medium">{t("common.joinDate")}</th>
+                                    <th className="p-4 font-medium">{t("common.role")}</th>
+                                    <th className="p-4 font-medium">{t("common.status")}</th>
+                                    <th className="p-4 font-medium">{t("common.actions")}</th>
                                 </tr>
-                            ) : employees.length === 0 && !loading ? (
-                                <tr>
-                                    <td colSpan={6} className="p-8 text-center text-gray-400">{t("emp.none")}</td>
-                                </tr>
-                            ) : (
-                                employees.map((emp) => {
-                                    const isChecked = selectedIds.has(emp.id);
+                            </thead>
 
-                                    return (
-                                        <tr
-                                            key={emp.id}
-                                            className={`${isChecked ? 'bg-[rgba(168,195,185,0.1)]' : ""} border-b last:border-0 transition`}
-                                        >
-                                            <td className="p-4 flex items-center gap-10">
-                                                <input
-                                                    type="checkbox"
-                                                    className="h-5 w-5 accent-[#A8C3B9]"
-                                                    onChange={() => toggleRow(emp.id)}
-                                                    checked={isChecked}
-                                                />
-                                                <div className="flex items-center gap-3">
-                                                    <img src={emp.PhotoUrl} alt={emp.fullName} className="w-9 h-9 rounded-full object-cover" />
-                                                    <div>
-                                                        <Link to={`/employees/empDetails/${emp.id}`} className="font-medium hover:text-[#639987]">
-                                                            {emp.fullName}
-                                                        </Link>
-                                                        <p className="text-xs text-gray-400">{emp.email}</p>
+                            <tbody className={loading ? "opacity-50 pointer-events-none transition-opacity" : "transition-opacity"}>
+                                {loading && employees.length === 0 ? (
+                                    <tr>
+                                        <SkeletonLoader variant="table" rows={PAGE_SIZE} columns={6} />
+                                    </tr>
+                                ) : employees.length === 0 && !loading ? (
+                                    <tr>
+                                        <td colSpan={6} className="p-8 text-center text-gray-400">{t("emp.none")}</td>
+                                    </tr>
+                                ) : (
+                                    employees.map((emp) => {
+                                        const isChecked = selectedIds.has(emp.id);
+
+                                        return (
+                                            <tr
+                                                key={emp.id}
+                                                className={`${isChecked ? 'bg-[rgba(168,195,185,0.1)]' : ""} border-b last:border-0 transition`}
+                                            >
+                                                <td className="p-4">
+                                                    <div className="flex items-center gap-10">
+                                                        <input
+                                                            type="checkbox"
+                                                            className="h-5 w-5 accent-[#A8C3B9]"
+                                                            onChange={() => toggleRow(emp.id)}
+                                                            checked={isChecked}
+                                                        />
+                                                        <div className="flex items-center gap-3">
+                                                            <img src={emp.PhotoUrl} alt={emp.fullName} className="w-9 h-9 rounded-full object-cover" />
+                                                            <div>
+                                                                <Link to={`/employees/empDetails/${emp.id}`} className="font-medium hover:text-[#639987]">
+                                                                    {emp.fullName}
+                                                                </Link>
+                                                                <p className="text-xs text-gray-400">{emp.email}</p>
+                                                            </div>
+                                                        </div>
                                                     </div>
-                                                </div>
-                                            </td>
-                                            <td className="p-4">{emp.deptName}</td>
-                                            <td className="p-4">
-                                                {emp.joinDate
-                                                    ? new Date(emp.joinDate).toLocaleDateString('en-US', { month: "short", day: "numeric", year: "numeric" })
-                                                    : "--"}
-                                            </td>
-                                            <td className="p-4">{emp.role}</td>
-                                            <td className="p-4">
-                                                <StatusBadge status={emp.status} />
-                                            </td>
-                                            <td className="p-4">
-                                                <div className="flex gap-2 items-center">
-                                                    <button onClick={() => handleEditClick(emp)} className="cursor-pointer">
-                                                        <FiEdit2 className="text-gray-500 hover:text-[#639987]" size={16} />
-                                                    </button>
-                                                    <button onClick={() => setDeletingEmployee(emp)} className="cursor-pointer">
-                                                        <FiTrash2 className="text-gray-500 hover:text-red-600" size={16} />
-                                                    </button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    );
-                                })
-                            )}
-                        </tbody>
-                    </table>
+                                                </td>
+                                                <td className="p-4">{emp.deptName}</td>
+                                                <td className="p-4">
+                                                    {emp.joinDate
+                                                        ? new Date(emp.joinDate).toLocaleDateString('en-US', { month: "short", day: "numeric", year: "numeric" })
+                                                        : "--"}
+                                                </td>
+                                                <td className="p-4">{emp.role}</td>
+                                                <td className="p-4">
+                                                    <StatusBadge status={emp.status} />
+                                                </td>
+                                                <td className="p-4">
+                                                    <div className="flex gap-2 items-center">
+                                                        <button onClick={() => handleEditClick(emp)} className="cursor-pointer">
+                                                            <FiEdit2 className="text-gray-500 hover:text-[#639987]" size={16} />
+                                                        </button>
+                                                        <button onClick={() => setDeletingEmployee(emp)} className="cursor-pointer">
+                                                            <FiTrash2 className="text-gray-500 hover:text-red-600" size={16} />
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
 
                     <Pagination
                         page={page}
@@ -396,7 +383,7 @@ const Employees = () => {
                         onPageChange={setPage}
                     />
                 </div>
-            </motion.section>
+            </section>
 
             <EmployeeFormModal
                 mode="create"
