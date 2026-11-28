@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 /* Icons */
 import { IoMdPeople } from "react-icons/io";
@@ -12,18 +13,18 @@ import { CiSettings } from "react-icons/ci";
 import { HiMenuAlt2, HiX } from "react-icons/hi";
 import { useAuth } from '../context/AuthContext';
 import { usePreferences } from '../context/PreferencesContext';
+import { FiLogOut } from 'react-icons/fi';
 
 const SideBar = () => {
-    const [isMobileOpen, setIsMobileOpen] = useState(false);
-    const [isHovered, setIsHovered] = useState(false);
-    const { user, hrProfile } = useAuth();
-    const { t } = usePreferences();
+    const [isMobileOpen, setIsMobileOpen] = useState(false)
+    const [isHovered, setIsHovered] = useState(false)
+    const { user, hrProfile, logout } = useAuth()
+    const { t } = usePreferences()
+    const navigate = useNavigate()
 
-    // hrProfile comes from your "HRemp" table (fullName/role/PhotoUrl columns).
-    // user is the raw Supabase auth user, kept only as an email fallback.
-    const hrName = hrProfile?.fullName || user?.email || "User";
-    const hrRole = hrProfile?.role || "Enterprise Admin";
-    const avatarUrl = hrProfile?.PhotoUrl;
+    const hrName = hrProfile?.fullName || user?.email || "User"
+    const hrRole = hrProfile?.role || "Enterprise Admin"
+    const avatarUrl = hrProfile?.PhotoUrl
 
     const pagesNav = [
         { key: 'nav.dashboard', path: '/dashboard', icon: <MdDashboard style={{ color: '#F9F9F8' }} size={18} /> },
@@ -36,12 +37,17 @@ const SideBar = () => {
         { key: 'nav.settings', path: '/settings', icon: <CiSettings style={{ color: '#F9F9F8' }} size={18} /> },
     ];
 
-    // On desktop, expanded = hovered. On mobile, expanded = opened (labels always show when open).
-    const isExpanded = isHovered || isMobileOpen;
+    const isExpanded = isHovered || isMobileOpen
+
+    const handleLogout = async () => {
+        await logout()
+        navigate("/", {replace: true})
+    }
+
 
     return (
         <>
-            {/* Mobile toggle button — only visible below lg breakpoint */}
+            {/* Mobile toggle button  */}
             <button
                 onClick={() => setIsMobileOpen(true)}
                 className="lg:hidden fixed top-4 left-4 z-100 bg-[#2C2C2E] p-2 rounded-lg shadow-lg"
@@ -134,8 +140,8 @@ const SideBar = () => {
                     ))}
                 </nav>
 
-                {/* Logged-in user — pinned to the bottom of the sidebar */}
-                <div className="mt-auto pt-4 border-t border-white/10 flex items-center gap-3 overflow-hidden">
+                {/* Logged-in user  */}
+                <div className="mt-auto pt-4 border-t border-white/10 flex  items-center gap-3 overflow-hidden">
                     {avatarUrl ? (
                         <img
                             src={avatarUrl}
@@ -162,6 +168,13 @@ const SideBar = () => {
                             </motion.div>
                         )}
                     </AnimatePresence>
+                <button
+                onClick={handleLogout}
+                className='ml-auto text-[#f9f9f8] hover:text-[#a8c3b9] flex items-center gap-2' 
+                title='Logout'
+                >
+                    <FiLogOut size={18}/>
+                </button>
                 </div>
             </motion.aside>
         </>
