@@ -3,13 +3,13 @@ import { FiSearch } from "react-icons/fi";
 import { FaRegCalendar } from "react-icons/fa";
 import { CiBellOn } from "react-icons/ci";
 
-const Header = ({ search, onSearchChange, placeholder, headerTitle }) => {
+const Header = ({ search, onSearchChange, placeholder }) => {
     const { t } = usePreferences()
   const today = new Date();
   const formattedDate = today.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
 
   return (
-    <header className="flex items-center justify-evenly gap-3 ml-2 px-10 py-4 border-b md:w-full">
+    <header className="flex items-center justify-evenly gap-3 ml-10 lg:ml-2 px-10 py-4 border-b md:w-full">
       {/* <h2 className="hidden md:block text-2xl  font-bold">{headerTitle ?? t("header.title")}</h2> */}
       <div className="relative w-full z-0">
         <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
